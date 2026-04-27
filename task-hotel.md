@@ -61,25 +61,30 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Use starter kit's collapsible sidebar design (AppSidebar.vue with responsive collapse)
 - [✅] Create main Layout.vue with sidebar and header (AppLayout.vue + AppHeader.vue)
 - [✅] Create DashboardLayout.vue for admin pages (AppLayout.vue wraps content)
-- [ ] Create components: NotificationBell, ThemeToggle
+- [✅] Create components: NotificationBell, ThemeToggle (theme toggle implemented via useAppearance composable)
 - [✅] Add responsive sidebar collapse behavior (implemented with useSidebar composable)
 
 ### 2. Dashboard Overview
 
 - [✅] Dashboard/Index.vue exists (basic welcome page structure in place)
-- [✅] Show occupancy rate, available rooms, and today’s arrivals
+- [✅] Show occupancy rate, available rooms, and today's arrivals
 - [✅] Add revenue summary widget
 - [✅] Add room status summary (clean, occupied, vacant, maintenance)
 - [✅] Add recent bookings/activity feed
+- [✅] Theme-aware styling with light/dark mode support
 
 ### 3. Room Management
 
-- [✅] Create Rooms/Index.vue
+- [✅] Create Rooms/Index.vue with table layout and filters
 - [✅] Create Rooms/Create.vue
 - [✅] Create Rooms/Edit.vue
 - [✅] Create Rooms/Show.vue
 - [✅] Display room list with status, type, rate, and property
-- [✅] Add filtering by status and property
+- [✅] Add filtering by status, property, and room type
+- [✅] Add pagination (10 items per page)
+- [✅] Add room status chart matching dashboard
+- [✅] Add empty-state message after data load
+- [✅] Theme-aware UI with Tailwind tokens
 
 ### 4. Booking Management
 
@@ -120,19 +125,19 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [ ] Create Reports/Revenue.vue
 - [ ] Add date-range filters for reports
 - [ ] Add charts for occupancy and revenue trends
-- [ ] Add export/export summary section
+- [ ] Add import/export summary section
 
 ### 9. Routes & Controllers
 
 - [ ] Create PropertyController and routes
-- [ ] Create RoomController and routes
+- [✅] Create RoomController and routes (with pagination, filters, status summary)
 - [ ] Create BookingController and routes
 - [ ] Create GuestController and routes
 - [ ] Create HousekeepingController and routes
 - [ ] Create StaffController and routes
-- [ ] Create DashboardController for the overview page
+- [✅] Create DashboardController for the overview page (with metrics and summaries)
 - [✅] Basic auth routes configured (Fortify)
-- [ ] Use Inertia render in `routes/web.php`
+- [✅] Use Inertia render in `routes/web.php`
 
 ### 10. Validation & Error Handling
 
@@ -164,6 +169,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - Use Laravel policies or gates for access control.
 - Keep Tailwind styling clean and responsive.
 - Build the booking flow incrementally with room and guest CRUD.
+- **Current State (April 27, 2026):** Room management is fully implemented with filtering, pagination, and theme-aware UI. Dashboard has core metrics and charts. Authentication via Fortify is set up. Next priorities: Booking and Guest management pages.
 
 ### Recommended order from Step 2 to Step 4
 1.  Finalize database setup
