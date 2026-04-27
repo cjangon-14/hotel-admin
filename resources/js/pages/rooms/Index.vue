@@ -1,0 +1,416 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
+import { Home, Users, CheckCircle, ClipboardList } from 'lucide-vue-next';
+import MetricCard from '@/components/dashboard/MetricCard.vue';
+import RoomStatusChart from '@/components/dashboard/RoomStatusChart.vue';
+
+interface Room {
+    id: number;
+    room_number: string;
+    type: string;
+    capacity: number;
+    rate: number;
+    status: string;
+    property: {
+        id: number;
+        name: string;
+    };
+    active: boolean;
+}
+
+interface Property {
+    id: number;
+    name: string;
+}
+
+interface Props {
+    rooms: {
+        data: Room[];
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+    };
+    properties: Property[];
+    filters: {
+        status?: string;
+        property_id?: string;
+        type?: string;
+    };
+    roomStatuses: string[];
+    roomTypes: string[];
+    roomStatusSummary: Record<string, number>;
+}
+
+const props = defineProps<Props>();
+
+const statusFilter = ref(props.filters.status || '');
+const propertyFilter = ref(props.filters.property_id || '');
+const typeFilter = ref(props.filters.type || '');
+
+const appliedStatusFilter = ref(props.filters.status || '');
+const appliedPropertyFilter = ref(props.filters.property_id || '');
+const appliedTypeFilter = ref(props.filters.type || '');
+const hasFetched = ref(false);
+
+onMounted(() => {
+    hasFetched.value = true;
+});
+
+const filteredRooms = computed(() => {
+    let rooms = props.rooms.data;
+
+    if (appliedStatusFilter.value) {
+        rooms = rooms.filter(room => room.status === appliedStatusFilter.value);
+    }
+
+    if (appliedPropertyFilter.value) {
+        rooms = rooms.filter(room => room.property.id.toString() === appliedPropertyFilter.value);
+    }
+
+    if (appliedTypeFilter.value) {
+        rooms = rooms.filter(room => room.type === appliedTypeFilter.value);
+    }
+
+    return rooms;
+});
+
+const pageNumbers = computed(() => {
+    const pages: number[] = [];
+
+    for (let page = 1; page <= props.rooms.last_page; page += 1) {
+        pages.push(page);
+    }
+
+    return pages;
+});
+
+function goToPage(page: number) {
+    const params: Record<string, string> = {};
+
+    if (statusFilter.value) {
+        params.status = statusFilter.value;
+    }
+
+    if (propertyFilter.value) {
+        params.property_id = String(propertyFilter.value);
+    }
+
+    if (typeFilter.value) {
+        params.type = typeFilter.value;
+    }
+
+    params.page = String(page);
+
+    router.get('/rooms', params, {
+        preserveState: true,
+        replace: true,
+    });
+}
+
+const metrics = computed(() => {
+    const totalRooms = props.rooms.total;
+    const occupiedRooms = props.rooms.data.filter(room => room.status === 'occupied').length;
+    const availableRooms = props.rooms.data.filter(room => room.status === 'vacant').length;
+    const maintenanceRooms = props.rooms.data.filter(room => room.status === 'maintenance').length;
+
+    return {
+        totalRooms,
+        occupiedRooms,
+        availableRooms,
+        maintenanceRooms,
+        occupancyRate: totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0,
+    };
+});
+
+const roomStatusSummary = computed(() => {
+    return props.roomStatusSummary;
+});
+
+function applyFilters() {
+    appliedStatusFilter.value = statusFilter.value;
+    appliedPropertyFilter.value = String(propertyFilter.value);
+    appliedTypeFilter.value = typeFilter.value;
+
+    const params: Record<string, string> = {};
+
+    if (statusFilter.value) {
+        params.status = statusFilter.value;
+    }
+
+    if (propertyFilter.value) {
+        params.property_id = String(propertyFilter.value);
+    }
+
+    if (typeFilter.value) {
+        params.type = typeFilter.value;
+    }
+
+    router.get('/rooms', params, {
+        preserveState: true,
+        replace: true,
+    });
+}
+
+function clearFilters() {
+    statusFilter.value = '';
+    propertyFilter.value = '';
+    typeFilter.value = '';
+    appliedStatusFilter.value = '';
+    appliedPropertyFilter.value = '';
+    appliedTypeFilter.value = '';
+
+    router.get('/rooms', {}, {
+        preserveState: true,
+        replace: true,
+    });
+}
+
+function getStatusColor(status: string): string {
+    const colors = {
+        clean: 'bg-emerald-100 text-emerald-800 ',
+        occupied: 'bg-red-100 text-red-800',
+        vacant: 'bg-sky-100 text-sky-800',
+        maintenance: 'bg-amber-100 text-amber-800',
+    };
+
+    return colors[status as keyof typeof colors] || 'bg-muted text-muted-foreground';
+}
+
+function formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(amount);
+}
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            {
+                title: 'Rooms',
+                href: '/rooms',
+            },
+        ],
+    },
+});
+</script>
+
+<template>
+    <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+        <!-- <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <MetricCard
+                title="Total Rooms"
+                :value="metrics.totalRooms"
+                :icon="Home"
+            />
+            <MetricCard
+                title="Occupied Rooms"
+                :value="metrics.occupiedRooms"
+                :icon="Users"
+            />
+            <MetricCard
+                title="Available Rooms"
+                :value="metrics.availableRooms"
+                :icon="CheckCircle"
+            />
+            <MetricCard
+                title="Maintenance"
+                :value="metrics.maintenanceRooms"
+                :icon="ClipboardList"
+            />
+        </div> -->
+
+        <div class="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+            <div class="rounded-lg border border-border bg-card p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-semibold text-foreground">Room Filters</h2>
+                        <p class="text-sm text-muted-foreground">Search rooms by status, property, or type.</p>
+                    </div>
+                    <Link
+                        href="/rooms/create"
+                        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    >
+                        + Add Room
+                    </Link>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-3">
+                    <div>
+                        <label for="status-filter" class="block text-sm font-medium text-muted-foreground mb-2">Status</label>
+                        <select
+                            id="status-filter"
+                            v-model="statusFilter"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                        >
+                            <option value="">All Statuses</option>
+                            <option v-for="status in roomStatuses" :key="status" :value="status">
+                                {{ status.charAt(0).toUpperCase() + status.slice(1) }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="property-filter" class="block text-sm font-medium text-muted-foreground mb-2">Property</label>
+                        <select
+                            id="property-filter"
+                            v-model="propertyFilter"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                        >
+                            <option value="">All Properties</option>
+                            <option v-for="property in properties" :key="property.id" :value="String(property.id)">
+                                {{ property.name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="type-filter" class="block text-sm font-medium text-muted-foreground mb-2">Room Type</label>
+                        <select
+                            id="type-filter"
+                            v-model="typeFilter"
+                            class="w-full capitalize rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                        >
+                            <option value="">All Types</option>
+                            <option v-for="type in roomTypes" :key="type" :value="type" class="capitalize">
+                                {{ type }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <button
+                        @click="applyFilters"
+                        class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    >
+                        Apply Filters
+                    </button>
+                    <button
+                        @click="clearFilters"
+                        class="inline-flex items-center justify-center rounded-md bg-muted px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    >
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <RoomStatusChart :status-summary="roomStatusSummary" />
+        </div>
+
+        <div class="rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+            <div class="px-6 py-5 border-b border-border">
+                <h3 class="text-lg font-semibold text-foreground">Room List</h3>
+                <p class="mt-1 text-sm text-muted-foreground">Showing {{ filteredRooms.length }} rooms from the current data set.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-border">
+                    <thead class="bg-muted">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Room</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Property</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Capacity</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-card divide-y divide-border">
+                        <tr v-if="hasFetched && filteredRooms.length === 0">
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <div class="mx-auto max-w-xl space-y-2">
+                                    <p class="text-base font-semibold text-foreground">No rooms found</p>
+                                    <p class="text-sm text-muted-foreground">
+                                        Try clearing the filters or select a different status, property, or room type.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-for="room in filteredRooms" :key="room.id" class="hover:bg-muted/80">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-muted-foreground">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-semibold text-foreground">{{ room.room_number }}</div>
+                                        <div class="text-sm text-muted-foreground">Room {{ room.room_number }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">{{ room.property.name }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground capitalize">{{ room.type }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">{{ room.capacity }} guests</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">{{ formatCurrency(room.rate) }}</div>
+                                <div class="text-sm text-muted-foreground">per night</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span :class="[
+                                    'inline-flex rounded-full px-2 py-1 text-xs font-semibold',
+                                    getStatusColor(room.status)
+                                ]">
+                                    {{ room.status.charAt(0).toUpperCase() + room.status.slice(1) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex flex-wrap gap-4 text-sm">
+                                    <Link :href="`/rooms/${room.id}`" class="text-blue-500 hover:text-blue-400">View</Link>
+                                    <Link :href="`/rooms/${room.id}/edit`" class="text-indigo-500 hover:text-indigo-400">Edit</Link>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col gap-4 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="text-sm text-muted-foreground">
+                    Showing {{ props.rooms.data.length }} of {{ props.rooms.total }} rooms
+                </div>
+                <nav class="flex flex-wrap items-center gap-2" aria-label="Pagination">
+                    <button
+                        :disabled="props.rooms.current_page === 1"
+                        @click="goToPage(props.rooms.current_page - 1)"
+                        class="inline-flex items-center justify-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Previous
+                    </button>
+
+                    <button
+                        v-for="page in pageNumbers"
+                        :key="page"
+                        @click="goToPage(page)"
+                        :class="[
+                            'inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition',
+                            page === props.rooms.current_page ? 'border-blue-600 bg-blue-600 text-white' : 'border-border bg-background text-foreground hover:bg-muted'
+                        ]"
+                    >
+                        {{ page }}
+                    </button>
+
+                    <button
+                        :disabled="props.rooms.current_page === props.rooms.last_page"
+                        @click="goToPage(props.rooms.current_page + 1)"
+                        class="inline-flex items-center justify-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Next
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </div>
+</template>

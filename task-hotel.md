@@ -58,28 +58,28 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 ### 1. Layout and Navigation
 
 - [✅] Initial Dashboard.vue and Welcome.vue pages created
-- [ ] Use starter kit's collapsible sidebar design
-- [ ] Create main Layout.vue with sidebar and header
-- [ ] Create DashboardLayout.vue for admin pages
-- [ ] Create components: NotificationBell, UserMenu, ThemeToggle
-- [ ] Add responsive sidebar collapse behavior
+- [✅] Use starter kit's collapsible sidebar design (AppSidebar.vue with responsive collapse)
+- [✅] Create main Layout.vue with sidebar and header (AppLayout.vue + AppHeader.vue)
+- [✅] Create DashboardLayout.vue for admin pages (AppLayout.vue wraps content)
+- [ ] Create components: NotificationBell, ThemeToggle
+- [✅] Add responsive sidebar collapse behavior (implemented with useSidebar composable)
 
 ### 2. Dashboard Overview
 
 - [✅] Dashboard/Index.vue exists (basic welcome page structure in place)
-- [ ] Show occupancy rate, available rooms, and today’s arrivals
-- [ ] Add revenue summary widget
-- [ ] Add room status summary (clean, occupied, vacant, maintenance)
-- [ ] Add recent bookings/activity feed
+- [✅] Show occupancy rate, available rooms, and today’s arrivals
+- [✅] Add revenue summary widget
+- [✅] Add room status summary (clean, occupied, vacant, maintenance)
+- [✅] Add recent bookings/activity feed
 
 ### 3. Room Management
 
-- [ ] Create Rooms/Index.vue
-- [ ] Create Rooms/Create.vue
-- [ ] Create Rooms/Edit.vue
-- [ ] Create Rooms/Show.vue
-- [ ] Display room list with status, type, rate, and property
-- [ ] Add filtering by status and property
+- [✅] Create Rooms/Index.vue
+- [✅] Create Rooms/Create.vue
+- [✅] Create Rooms/Edit.vue
+- [✅] Create Rooms/Show.vue
+- [✅] Display room list with status, type, rate, and property
+- [✅] Add filtering by status and property
 
 ### 4. Booking Management
 
@@ -166,7 +166,6 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - Build the booking flow incrementally with room and guest CRUD.
 
 ### Recommended order from Step 2 to Step 4
-
 1.  Finalize database setup
 
     a. Confirm .env is correct (DB_CONNECTION=sqlite or MySQL config)
