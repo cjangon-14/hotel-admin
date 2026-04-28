@@ -74,13 +74,13 @@ function submit() {
     });
 }
 
-function formatDate(date: string) {
-    return new Date(date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    });
-}
+// function formatDate(date: string) {
+//     return new Date(date).toLocaleDateString('en-US', {
+//         year: 'numeric',
+//         month: 'short',
+//         day: 'numeric',
+//     });
+// }
 
 defineOptions({
     layout: {

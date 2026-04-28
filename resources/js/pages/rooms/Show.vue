@@ -337,7 +337,7 @@ defineOptions({
                         <p class="text-sm text-muted-foreground">
                             {{ formatDate(booking.check_in_date) }} - {{ formatDate(booking.check_out_date) }}
                         </p>
-                        <p class="text-sm font-medium text-foreground mt-1">{{ formatCurrency(booking.total) }}</p>
+                        <p class="text-sm font-medium text-foreground mt-1">{{ formatCurrency(booking.total_price) }}</p>
                     </div>
                 </div>
             </div>
