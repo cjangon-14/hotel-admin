@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import { ref, computed, onMounted } from 'vue';
 import { Home, Users, CheckCircle, ClipboardList } from 'lucide-vue-next';
+import { ref, computed, onMounted } from 'vue';
 import MetricCard from '@/components/dashboard/MetricCard.vue';
 import RoomStatusChart from '@/components/dashboard/RoomStatusChart.vue';
 

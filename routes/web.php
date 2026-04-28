@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\DashboardController;
@@ -14,6 +15,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Room management routes
     Route::resource('rooms', RoomController::class);
+
+    // Booking management routes
+    Route::resource('bookings', BookingController::class);
 });
 
 require __DIR__.'/settings.php';

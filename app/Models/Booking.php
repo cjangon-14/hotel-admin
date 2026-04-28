@@ -16,6 +16,7 @@ class Booking extends Model
         'check_in_date',
         'check_out_date',
         'status',
+        'total_guests',
         'total_price',
         'notes'
     ];
@@ -23,6 +24,7 @@ class Booking extends Model
     protected $casts = [
         'check_in_date' => 'date',
         'check_out_date' => 'date',
+        'total_guests' => 'integer',
         'total_price' => 'decimal:2'
     ];
 

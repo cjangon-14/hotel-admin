@@ -24,6 +24,10 @@ class Guest extends Model
         'date_of_birth' => 'date'
     ];
 
+    protected $appends = [
+        'name',
+    ];
+
     // Relationships
     public function bookings(): HasMany
     {
@@ -31,9 +35,14 @@ class Guest extends Model
     }
 
     // Accessors
+    public function getNameAttribute(): string
+    {
+        return trim($this->first_name . ' ' . $this->last_name);
+    }
+
     public function getFullNameAttribute(): string
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->name;
     }
 
     // Scopes

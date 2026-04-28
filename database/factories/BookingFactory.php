@@ -22,6 +22,7 @@ class BookingFactory extends Factory
             'check_in_date' => $checkIn->format('Y-m-d'),
             'check_out_date' => $checkOut->format('Y-m-d'),
             'status' => $this->faker->randomElement(['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled']),
+            'total_guests' => $this->faker->numberBetween(1, 6),
             'total_price' => $this->faker->randomFloat(2, 120, 1200),
             'notes' => $this->faker->optional()->sentence(),
         ];
