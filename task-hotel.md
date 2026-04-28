@@ -89,9 +89,9 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 ### 4. Booking Management
 
 - [✅] Create Bookings/Index.vue with table layout, filters, and pagination
-- [ ] Create Bookings/Create.vue
-- [ ] Create Bookings/Edit.vue
-- [ ] Create Bookings/Show.vue
+- [✅] Create Bookings/Create.vue
+- [✅] Create Bookings/Edit.vue
+- [✅] Create Bookings/Show.vue
 - [✅] Add date-range search for bookings (check-in/out filters)
 - [✅] Show active bookings, upcoming check-ins, and check-outs (summary widget)
 

@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Guest;
 use App\Models\Room;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
 class BookingController extends Controller
@@ -62,7 +63,7 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'guest_id' => 'required|exists:guests,id',
             'room_id' => 'required|exists:rooms,id',
             'check_in_date' => 'required|date|after:today',
@@ -71,6 +72,19 @@ class BookingController extends Controller
             'status' => 'required|in:confirmed,checked_in,checked_out,cancelled',
             'notes' => 'nullable|string',
         ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $room = Room::find($request->room_id);
+
+            if ($room && $request->filled('total_guests') && $request->total_guests > $room->capacity) {
+                $validator->errors()->add(
+                    'total_guests',
+                    "Guest party size ({$request->total_guests}) exceeds room capacity ({$room->capacity}).",
+                );
+            }
+        });
+
+        $validated = $validator->validate();
 
         Booking::create($validated);
 
@@ -106,7 +120,7 @@ class BookingController extends Controller
 
     public function update(Request $request, Booking $booking)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'guest_id' => 'required|exists:guests,id',
             'room_id' => 'required|exists:rooms,id',
             'check_in_date' => 'required|date',
@@ -115,6 +129,19 @@ class BookingController extends Controller
             'status' => 'required|in:confirmed,checked_in,checked_out,cancelled',
             'notes' => 'nullable|string',
         ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $room = Room::find($request->room_id);
+
+            if ($room && $request->filled('total_guests') && $request->total_guests > $room->capacity) {
+                $validator->errors()->add(
+                    'total_guests',
+                    "Guest party size ({$request->total_guests}) exceeds room capacity ({$room->capacity}).",
+                );
+            }
+        });
+
+        $validated = $validator->validate();
 
         $booking->update($validated);
 

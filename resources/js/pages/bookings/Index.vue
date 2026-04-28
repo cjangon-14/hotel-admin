@@ -1,7 +1,25 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import { ref, computed, onMounted } from 'vue';
+import { DateFormatter, getLocalTimeZone } from '@internationalized/date';
+import { Calendar as CalendarIcon } from 'lucide-vue-next';
+import type { DateRange } from 'radix-vue';
+import { ref, computed, onMounted, watch } from 'vue';
+import { Button } from '@/components/ui/button';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import { RangeCalendar } from '@/components/ui/range-calendar';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface Booking {
     id: number;
@@ -118,6 +136,7 @@ function clearFilters() {
     checkOutFilter.value = '';
     statusFilter.value = '';
     guestFilter.value = '';
+    value.value = undefined;
 
     router.get(
         '/bookings',
@@ -162,6 +181,7 @@ function getStatusColor(status: string): string {
         checked_in: 'bg-green-100 text-green-800',
         checked_out: 'bg-gray-100 text-gray-800',
         cancelled: 'bg-red-100 text-red-800',
+        pending: 'bg-yellow-100 text-yellow-800',
     };
 
     return (
@@ -178,6 +198,13 @@ function formatDate(date: string): string {
     });
 }
 
+function formatStatus(status: string) {
+    return status
+        .split('_')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+}
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -189,6 +216,29 @@ defineOptions({
     },
 });
 
+const df = new DateFormatter('en-US', {
+    dateStyle: 'medium',
+});
+
+// Initialize empty on first load
+const value = ref<DateRange | undefined>();
+
+// Watch the date range and update filters
+watch(
+    value,
+    (newValue) => {
+        if (newValue?.start) {
+            checkInFilter.value = newValue.start.toString();
+        }
+
+        if (newValue?.end) {
+            checkOutFilter.value = newValue.end.toString();
+        }
+    },
+    { deep: true },
+);
+
+const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 </script>
 
 <template>
@@ -242,13 +292,79 @@ defineOptions({
                         />
                     </div> -->
 
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-medium text-muted-foreground"
+                            >Select Dates</label
+                        >
+                        <div :class="cn('grid gap-2', $attrs.class ?? '')">
+                            <Popover>
+                                <PopoverTrigger as-child>
+                                    <Button
+                                        id="date"
+                                        variant="outline"
+                                        :class="
+                                            cn(
+                                                'w-full justify-start px-3 text-left font-normal',
+                                                !value?.start &&
+                                                    'text-muted-foreground',
+                                            )
+                                        "
+                                    >
+                                        <CalendarIcon class="mr-2 h-4 w-4" />
+                                        <template v-if="value?.start">
+                                            <template v-if="value?.end">
+                                                {{
+                                                    df.format(
+                                                        value.start.toDate(
+                                                            getLocalTimeZone(),
+                                                        ),
+                                                    )
+                                                }}
+                                                -
+                                                {{
+                                                    df.format(
+                                                        value.end.toDate(
+                                                            getLocalTimeZone(),
+                                                        ),
+                                                    )
+                                                }}
+                                            </template>
+                                            <template v-else>
+                                                {{
+                                                    df.format(
+                                                        value.start.toDate(
+                                                            getLocalTimeZone(),
+                                                        ),
+                                                    )
+                                                }}
+                                            </template>
+                                        </template>
+                                        <template v-else>
+                                            Pick a date
+                                        </template>
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    class="w-auto p-0"
+                                    align="start"
+                                >
+                                    <RangeCalendar
+                                        v-model="value"
+                                        initial-focus
+                                        :number-of-months="2"
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </div>
                     <div>
                         <label
                             for="status-filter"
                             class="mb-2 block text-sm font-medium text-muted-foreground"
-                            >Status</label
                         >
-                        <select
+                            Status
+                        </label>
+                        <!-- <select
                             id="status-filter"
                             v-model="statusFilter"
                             class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
@@ -264,7 +380,28 @@ defineOptions({
                                     status.slice(1)
                                 }}
                             </option>
-                        </select>
+                        </select> -->
+
+                        <Select v-model="statusFilter">
+                            <SelectTrigger id="status-filter" class="w-full">
+                                <SelectValue placeholder="All Statuses" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <!-- The "All Statuses" option -->
+                                <SelectItem value="all">
+                                    All Statuses
+                                </SelectItem>
+
+                                <!-- Loop through statuses -->
+                                <SelectItem
+                                    v-for="status in bookingStatuses"
+                                    :key="status"
+                                    :value="status"
+                                >
+                                    {{ capitalize(status) }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div>
@@ -273,7 +410,7 @@ defineOptions({
                             class="mb-2 block text-sm font-medium text-muted-foreground"
                             >Guest</label
                         >
-                        <select
+                        <!-- <select
                             id="guest-filter"
                             v-model="guestFilter"
                             class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
@@ -286,7 +423,28 @@ defineOptions({
                             >
                                 {{ guest.name }}
                             </option>
-                        </select>
+                        </select> -->
+
+                        <Select v-model="guestFilter">
+                            <SelectTrigger id="guest-filter" class="w-full">
+                                <SelectValue placeholder="All Guests" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <!-- The "All Guests" option -->
+                                <SelectItem value="all">
+                                    All Guests
+                                </SelectItem>
+
+                                <!-- Loop through guests -->
+                                <SelectItem
+                                    v-for="guest in guests"
+                                    :key="guest.id"
+                                    :value="guest.id"
+                                >
+                                    {{ capitalize(guest.name) }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
 
@@ -450,10 +608,7 @@ defineOptions({
                                         getStatusColor(booking.status),
                                     ]"
                                 >
-                                    {{
-                                        booking.status.charAt(0).toUpperCase() +
-                                        booking.status.slice(1)
-                                    }}
+                                    {{ formatStatus(booking.status) }}
                                 </span>
                             </td>
                             <td
