@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useForm, router } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { Input } from '@/components/ui/input';
 
 interface Guest {
     id: number;
@@ -33,6 +34,16 @@ const form = useForm({
     total_guests: 1,
     status: 'confirmed',
     notes: '',
+});
+
+const guestName = ref('');
+
+watch(guestName, (newValue) => {
+    const matchingGuest = props.guests.find(
+        (guest) => guest.name.toLowerCase() === newValue.toLowerCase().trim(),
+    );
+
+    form.guest_id = matchingGuest ? String(matchingGuest.id) : '';
 });
 
 const bookingStatuses = ['confirmed', 'checked_in', 'checked_out', 'cancelled'];
@@ -119,22 +130,24 @@ defineOptions({
             <form @submit.prevent="submit" class="space-y-6">
                 <div class="grid gap-6 md:grid-cols-2">
                     <div>
-                        <label for="guest_id" class="block text-sm font-medium text-foreground mb-2">
+                        <label for="guest_name" class="block text-sm font-medium text-foreground mb-2">
                             Guest <span class="text-red-500">*</span>
                         </label>
-                        <select
-                            id="guest_id"
-                            v-model="form.guest_id"
-                            :class="[
-                                'w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring',
-                                form.errors.guest_id ? 'border-red-500' : 'border-border',
-                            ]"
-                        >
-                            <option value="">Select a guest</option>
-                            <option v-for="guest in props.guests" :key="guest.id" :value="guest.id">
-                                {{ guest.name }}
-                            </option>
-                        </select>
+                        <Input
+                            id="guest_name"
+                            type="text"
+                            v-model="guestName"
+                            list="guest-options"
+                            class="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            placeholder="Search guest"
+                        />
+                        <datalist id="guest-options">
+                            <option
+                                v-for="guest in props.guests"
+                                :key="guest.id"
+                                :value="guest.name"
+                            />
+                        </datalist>
                         <p v-if="form.errors.guest_id" class="mt-1 text-sm text-red-500">{{ form.errors.guest_id }}</p>
                     </div>
 

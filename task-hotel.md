@@ -97,11 +97,11 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 
 ### 5. Guest Management
 
-- [ ] Create Guests/Index.vue
-- [ ] Create Guests/Create.vue
-- [ ] Create Guests/Edit.vue
-- [ ] Create Guests/Show.vue
-- [ ] Add guest stay history and booking details
+- [✅] Create Guests/Index.vue
+- [✅] Create Guests/Create.vue
+- [✅] Create Guests/Edit.vue
+- [✅] Create Guests/Show.vue
+- [✅] Add guest stay history and booking details
 
 ### 6. Housekeeping Workflow
 
@@ -131,8 +131,8 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 
 - [ ] Create PropertyController and routes
 - [✅] Create RoomController and routes (with pagination, filters, status summary)
-- [ ] Create BookingController and routes
-- [ ] Create GuestController and routes
+- [✅] Create BookingController and routes
+- [✅] Create GuestController and routes
 - [ ] Create HousekeepingController and routes
 - [ ] Create StaffController and routes
 - [✅] Create DashboardController for the overview page (with metrics and summaries)

@@ -6,6 +6,7 @@ import { Calendar as CalendarIcon } from 'lucide-vue-next';
 import type { DateRange } from 'radix-vue';
 import { ref, computed, onMounted, watch } from 'vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Popover,
     PopoverContent,
@@ -74,8 +75,22 @@ const props = defineProps<Props>();
 const checkInFilter = ref(props.filters.check_in_date || '');
 const checkOutFilter = ref(props.filters.check_out_date || '');
 const statusFilter = ref(props.filters.status || '');
-const guestFilter = ref(props.filters.guest_id || '');
+const guestFilterId = ref(props.filters.guest_id || '');
+const guestFilterQuery = ref(
+    props.filters.guest_id
+        ? props.guests.find((guest) => String(guest.id) === props.filters.guest_id)
+              ?.name || ''
+        : '',
+);
 const hasFetched = ref(false);
+
+watch(guestFilterQuery, (newValue) => {
+    const matchingGuest = props.guests.find(
+        (guest) => guest.name.toLowerCase() === newValue.toLowerCase().trim(),
+    );
+
+    guestFilterId.value = matchingGuest ? String(matchingGuest.id) : '';
+});
 
 onMounted(() => {
     hasFetched.value = true;
@@ -121,8 +136,8 @@ function applyFilters() {
         params.status = statusFilter.value;
     }
 
-    if (guestFilter.value) {
-        params.guest_id = guestFilter.value;
+    if (guestFilterId.value) {
+        params.guest_id = guestFilterId.value;
     }
 
     router.get('/bookings', params, {
@@ -135,7 +150,8 @@ function clearFilters() {
     checkInFilter.value = '';
     checkOutFilter.value = '';
     statusFilter.value = '';
-    guestFilter.value = '';
+    guestFilterId.value = '';
+    guestFilterQuery.value = '';
     value.value = undefined;
 
     router.get(
@@ -163,8 +179,8 @@ function goToPage(page: number) {
         params.status = statusFilter.value;
     }
 
-    if (guestFilter.value) {
-        params.guest_id = guestFilter.value;
+    if (guestFilterId.value) {
+        params.guest_id = guestFilterId.value;
     }
 
     params.page = String(page);
@@ -425,26 +441,21 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             </option>
                         </select> -->
 
-                        <Select v-model="guestFilter">
-                            <SelectTrigger id="guest-filter" class="w-full">
-                                <SelectValue placeholder="All Guests" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <!-- The "All Guests" option -->
-                                <SelectItem value="all">
-                                    All Guests
-                                </SelectItem>
-
-                                <!-- Loop through guests -->
-                                <SelectItem
-                                    v-for="guest in guests"
-                                    :key="guest.id"
-                                    :value="guest.id"
-                                >
-                                    {{ capitalize(guest.name) }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <Input
+                            id="guest-filter"
+                            type="text"
+                            v-model="guestFilterQuery"
+                            list="guest-filter-options"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            placeholder="Search guest"
+                        />
+                        <datalist id="guest-filter-options">
+                            <option
+                                v-for="guest in guests"
+                                :key="guest.id"
+                                :value="guest.name"
+                            />
+                        </datalist>
                     </div>
                 </div>
 

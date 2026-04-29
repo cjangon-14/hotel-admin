@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import { Home, Users, CheckCircle, ClipboardList } from 'lucide-vue-next';
-import { ref, computed, onMounted } from 'vue';
-import MetricCard from '@/components/dashboard/MetricCard.vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import RoomStatusChart from '@/components/dashboard/RoomStatusChart.vue';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -54,12 +53,28 @@ interface Props {
 const props = defineProps<Props>();
 
 const statusFilter = ref(props.filters.status || '');
-const propertyFilter = ref(props.filters.property_id || '');
+const propertyFilterId = ref(props.filters.property_id || '');
+const propertyFilterQuery = ref(
+    props.filters.property_id
+        ? props.properties.find(
+              (property) => String(property.id) === props.filters.property_id,
+          )?.name || ''
+        : '',
+);
 const typeFilter = ref(props.filters.type || '');
 
 const appliedStatusFilter = ref(props.filters.status || '');
 const appliedPropertyFilter = ref(props.filters.property_id || '');
 const appliedTypeFilter = ref(props.filters.type || '');
+
+watch(propertyFilterQuery, (newValue) => {
+    const matchingProperty = props.properties.find(
+        (property) =>
+            property.name.toLowerCase() === newValue.toLowerCase().trim(),
+    );
+
+    propertyFilterId.value = matchingProperty ? String(matchingProperty.id) : '';
+});
 const hasFetched = ref(false);
 
 onMounted(() => {
@@ -106,8 +121,8 @@ function goToPage(page: number) {
         params.status = statusFilter.value;
     }
 
-    if (propertyFilter.value) {
-        params.property_id = String(propertyFilter.value);
+    if (propertyFilterId.value) {
+        params.property_id = propertyFilterId.value;
     }
 
     if (typeFilter.value) {
@@ -122,35 +137,13 @@ function goToPage(page: number) {
     });
 }
 
-const metrics = computed(() => {
-    const totalRooms = props.rooms.total;
-    const occupiedRooms = props.rooms.data.filter(
-        (room) => room.status === 'occupied',
-    ).length;
-    const availableRooms = props.rooms.data.filter(
-        (room) => room.status === 'vacant',
-    ).length;
-    const maintenanceRooms = props.rooms.data.filter(
-        (room) => room.status === 'maintenance',
-    ).length;
-
-    return {
-        totalRooms,
-        occupiedRooms,
-        availableRooms,
-        maintenanceRooms,
-        occupancyRate:
-            totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0,
-    };
-});
-
 const roomStatusSummary = computed(() => {
     return props.roomStatusSummary;
 });
 
 function applyFilters() {
     appliedStatusFilter.value = statusFilter.value;
-    appliedPropertyFilter.value = String(propertyFilter.value);
+    appliedPropertyFilter.value = propertyFilterId.value;
     appliedTypeFilter.value = typeFilter.value;
 
     const params: Record<string, string> = {};
@@ -159,8 +152,8 @@ function applyFilters() {
         params.status = statusFilter.value;
     }
 
-    if (propertyFilter.value) {
-        params.property_id = String(propertyFilter.value);
+    if (propertyFilterId.value) {
+        params.property_id = propertyFilterId.value;
     }
 
     if (typeFilter.value) {
@@ -175,8 +168,8 @@ function applyFilters() {
 
 function clearFilters() {
     statusFilter.value = '';
-    propertyFilter.value = '';
-    typeFilter.value = '';
+    propertyFilterId.value = '';
+    propertyFilterQuery.value = '';
     appliedStatusFilter.value = '';
     appliedPropertyFilter.value = '';
     appliedTypeFilter.value = '';
@@ -334,21 +327,21 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             </option>
                         </select> -->
 
-                        <Select v-model="propertyFilter">
-                            <SelectTrigger id="property-filter" class="w-full">
-                                <SelectValue placeholder="All Properties" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Properties</SelectItem>
-                                <SelectItem
-                                    v-for="property in properties"
-                                    :key="property.id"
-                                    :value="String(property.id)"
-                                >
-                                    {{ property.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <Input
+                            id="property-filter"
+                            type="text"
+                            v-model="propertyFilterQuery"
+                            list="property-filter-options"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            placeholder="Search property"
+                        />
+                        <datalist id="property-filter-options">
+                            <option
+                                v-for="property in properties"
+                                :key="property.id"
+                                :value="property.name"
+                            />
+                        </datalist>
                     </div>
 
                     <div>

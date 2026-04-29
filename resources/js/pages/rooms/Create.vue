@@ -2,6 +2,8 @@
 import { useForm } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
+import { Input } from '@/components/ui/input';
 
 interface Property {
     id: number;
@@ -23,6 +25,16 @@ const form = useForm({
     status: 'vacant',
     description: '',
     active: true,
+});
+
+const propertyName = ref('');
+
+watch(propertyName, (newValue) => {
+    const matchingProperty = props.properties.find(
+        (property) => property.name.toLowerCase() === newValue.toLowerCase().trim(),
+    );
+
+    form.property_id = matchingProperty ? String(matchingProperty.id) : '';
 });
 
 const roomStatuses = ['clean', 'occupied', 'vacant', 'maintenance'];
@@ -74,22 +86,24 @@ defineOptions({
                 <div class="grid gap-6 md:grid-cols-2">
                     <!-- Property -->
                     <div>
-                        <label for="property_id" class="block text-sm font-medium text-foreground mb-2">
+                        <label for="property_name" class="block text-sm font-medium text-foreground mb-2">
                             Property <span class="text-red-500">*</span>
                         </label>
-                        <select
-                            id="property_id"
-                            v-model="form.property_id"
-                            :class="[
-                                'w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring',
-                                form.errors.property_id ? 'border-red-500' : 'border-border'
-                            ]"
-                        >
-                            <option value="">Select a property</option>
-                            <option v-for="property in properties" :key="property.id" :value="property.id">
-                                {{ property.name }}
-                            </option>
-                        </select>
+                        <Input
+                            id="property_name"
+                            type="text"
+                            v-model="propertyName"
+                            list="property-options"
+                            class="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            placeholder="Search property"
+                        />
+                        <datalist id="property-options">
+                            <option
+                                v-for="property in props.properties"
+                                :key="property.id"
+                                :value="property.name"
+                            />
+                        </datalist>
                         <p v-if="form.errors.property_id" class="mt-1 text-sm text-red-500">
                             {{ form.errors.property_id }}
                         </p>

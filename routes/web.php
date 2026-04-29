@@ -4,6 +4,7 @@ use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GuestController;
 use App\Http\Controllers\RoomController;
 
 Route::inertia('/', 'Welcome', [
@@ -18,6 +19,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Booking management routes
     Route::resource('bookings', BookingController::class);
+
+    // Guest management routes
+    Route::resource('guests', GuestController::class);
 });
 
 require __DIR__.'/settings.php';
