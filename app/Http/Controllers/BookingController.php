@@ -42,7 +42,7 @@ class BookingController extends Controller
                     ];
                 }),
             'filters' => $request->only(['check_in_date', 'check_out_date', 'status', 'guest_id']),
-            'bookingStatuses' => ['confirmed', 'checked_in', 'checked_out', 'cancelled'],
+            'bookingStatuses' => ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'],
         ]);
     }
 
@@ -69,7 +69,7 @@ class BookingController extends Controller
             'check_in_date' => 'required|date|after:today',
             'check_out_date' => 'required|date|after:check_in_date',
             'total_guests' => 'required|integer|min:1',
-            'status' => 'required|in:confirmed,checked_in,checked_out,cancelled',
+            'status' => 'required|in:pending,confirmed,checked_in,checked_out,cancelled',
             'notes' => 'nullable|string',
         ]);
 
@@ -126,7 +126,7 @@ class BookingController extends Controller
             'check_in_date' => 'required|date',
             'check_out_date' => 'required|date|after:check_in_date',
             'total_guests' => 'required|integer|min:1',
-            'status' => 'required|in:confirmed,checked_in,checked_out,cancelled',
+            'status' => 'required|in:pending,confirmed,checked_in,checked_out,cancelled',
             'notes' => 'nullable|string',
         ]);
 

@@ -571,10 +571,14 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
             <div
                 class="flex flex-col gap-4 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div class="text-sm text-muted-foreground">
+                <!-- <div class="text-sm text-muted-foreground">
                     Showing {{ props.rooms.data.length }} of
                     {{ props.rooms.total }} rooms
-                </div>
+                </div> -->
+                <p class="text-sm text-muted-foreground">
+                        Page {{ props.rooms.current_page }} of
+                        {{ props.rooms.last_page }}
+                    </p>
                 <nav
                     class="flex flex-wrap items-center gap-2"
                     aria-label="Pagination"

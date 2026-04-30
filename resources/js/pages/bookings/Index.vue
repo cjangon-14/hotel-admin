@@ -78,8 +78,9 @@ const statusFilter = ref(props.filters.status || '');
 const guestFilterId = ref(props.filters.guest_id || '');
 const guestFilterQuery = ref(
     props.filters.guest_id
-        ? props.guests.find((guest) => String(guest.id) === props.filters.guest_id)
-              ?.name || ''
+        ? props.guests.find(
+              (guest) => String(guest.id) === props.filters.guest_id,
+          )?.name || ''
         : '',
 );
 const hasFetched = ref(false);
@@ -446,7 +447,7 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             type="text"
                             v-model="guestFilterQuery"
                             list="guest-filter-options"
-                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
                             placeholder="Search guest"
                         />
                         <datalist id="guest-filter-options">
@@ -646,10 +647,14 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
             <div
                 class="flex flex-col gap-4 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div class="text-sm text-muted-foreground">
+                <!-- <div class="text-sm text-muted-foreground">
                     Showing {{ bookings.from }} to {{ bookings.to }} of
                     {{ bookings.total }} bookings
-                </div>
+                </div> -->
+                <p class="text-sm text-muted-foreground">
+                    Page {{ bookings.current_page }} of
+                    {{ bookings.last_page }}
+                </p>
                 <nav
                     class="flex flex-wrap items-center gap-2"
                     aria-label="Pagination"

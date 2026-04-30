@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
+
 interface Guest {
     id: number;
     first_name: string;
@@ -26,7 +27,8 @@ const form = useForm({
     last_name: props.guest.last_name,
     email: props.guest.email,
     phone: props.guest.phone || '',
-    date_of_birth: props.guest.date_of_birth || '',
+    // Use .split('T')[0] to get only the date part (YYYY-MM-DD)
+    date_of_birth: props.guest.date_of_birth ? props.guest.date_of_birth.split('T')[0] : '',
     id_number: props.guest.id_number || '',
     notes: props.guest.notes || '',
 });

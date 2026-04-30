@@ -24,10 +24,17 @@ declare module '@inertiajs/core' {
     }
 }
 
+declare function route(name: string, params?: any, absolute?: boolean): string;
+
+declare global {
+    const route: typeof route;
+}
+
 declare module 'vue' {
     interface ComponentCustomProperties {
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;
+        route: typeof route;
     }
 }

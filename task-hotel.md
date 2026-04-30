@@ -105,11 +105,11 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 
 ### 6. Housekeeping Workflow
 
-- [ ] Create Housekeeping/Index.vue
-- [ ] Add task list for room cleaning and inspection
+- [✅] Create Housekeeping/Index.vue
+- [✅] Add task list for room cleaning and inspection
 - [ ] Set room status updates (needs cleaning, clean, maintenance)
-- [ ] Assign tasks to staff members
-- [ ] Show task status and priority
+- [✅] Assign tasks to staff members
+- [✅] Show task status and priority
 
 ### 7. Staff Management
 
@@ -133,7 +133,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Create RoomController and routes (with pagination, filters, status summary)
 - [✅] Create BookingController and routes
 - [✅] Create GuestController and routes
-- [ ] Create HousekeepingController and routes
+- [✅] Create HousekeepingController and routes
 - [ ] Create StaffController and routes
 - [✅] Create DashboardController for the overview page (with metrics and summaries)
 - [✅] Basic auth routes configured (Fortify)

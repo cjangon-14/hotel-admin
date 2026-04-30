@@ -12,7 +12,7 @@ class HousekeepingTaskSeeder extends Seeder
     public function run(): void
     {
         $rooms = Room::all();
-        $staff = Staff::all();
+        $staff = Staff::housekeeping()->active()->get();
 
         if ($rooms->isEmpty() || $staff->isEmpty()) {
             return;

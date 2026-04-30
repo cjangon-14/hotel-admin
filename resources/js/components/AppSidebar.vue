@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { BrushCleaning } from '@lucide/vue';
 import { BookOpen, FolderGit2, LayoutGrid, Home, BedDouble, CalendarDays, Users2 } from 'lucide-vue-next';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -37,6 +38,11 @@ const mainNavItems: NavItem[] = [
         title: 'Guests',
         href: '/guests',
         icon: Users2,
+    },
+    {
+        title: 'Housekeeping',
+        href: '/housekeeping',
+        icon: BrushCleaning,
     },
 ];
 

@@ -15,10 +15,10 @@ class HousekeepingTaskFactory extends Factory
     {
         return [
             'room_id' => Room::factory(),
-            'staff_id' => Staff::factory(),
+            'staff_id' => Staff::factory()->state([ 'role' => 'housekeeping' ]),
             'task_type' => $this->faker->randomElement(['cleaning', 'maintenance', 'inspection']),
             'status' => $this->faker->randomElement(['pending', 'in_progress', 'completed']),
-            'priority' => $this->faker->randomElement(['low', 'medium', 'high']),
+            'priority' => $this->faker->randomElement(['low', 'normal', 'high']),
             'description' => $this->faker->sentence(),
             'completed_at' => $this->faker->optional(0.5)->dateTimeBetween('-2 days', 'now'),
         ];

@@ -58,7 +58,6 @@ function search() {
 
     router.get('/guests', params, {
         preserveState: true,
-        replace: true,
     });
 }
 
@@ -67,7 +66,6 @@ function clearSearch() {
 
     router.get('/guests', {}, {
         preserveState: true,
-        replace: true,
     });
 }
 
@@ -82,7 +80,6 @@ function goToPage(page: number) {
 
     router.get('/guests', params, {
         preserveState: true,
-        replace: true,
     });
 }
 
@@ -295,10 +292,14 @@ defineOptions({
             <div
                 class="flex flex-col gap-4 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div class="text-sm text-muted-foreground">
+                <!-- <div class="text-sm text-muted-foreground">
                     Showing {{ props.guests.from }} to {{ props.guests.to }} of
                     {{ props.guests.total }} guests
-                </div>
+                </div> -->
+                <p class="text-sm text-muted-foreground">
+                        Page {{ props.guests.current_page }} of
+                        {{ props.guests.last_page }}
+                    </p>
                 <nav
                     class="flex flex-wrap items-center gap-2"
                     aria-label="Pagination"
