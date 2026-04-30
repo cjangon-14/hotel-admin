@@ -28,7 +28,7 @@ class GuestController extends Controller
             });
         }
 
-        $guests = $query->paginate(10);
+        $guests = $query->latest('created_at')->paginate(10);
 
         return Inertia::render('guests/Index', [
             'guests' => $guests,

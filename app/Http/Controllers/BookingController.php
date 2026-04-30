@@ -28,8 +28,11 @@ class BookingController extends Controller
         if ($request->filled('guest_id')) {
             $query->where('guest_id', $request->guest_id);
         }
+        if ($request->filled('room_id')) {
+            $query->where('room_id', $request->room_id);
+        }
 
-        $bookings = $query->paginate(10);
+        $bookings = $query->latest('created_at')->paginate(10);
 
         return Inertia::render('bookings/Index', [
             'bookings' => $bookings,
@@ -41,7 +44,8 @@ class BookingController extends Controller
                         'name' => $guest->name,
                     ];
                 }),
-            'filters' => $request->only(['check_in_date', 'check_out_date', 'status', 'guest_id']),
+            'rooms' => Room::with('property')->get(['id', 'room_number', 'property_id']),
+            'filters' => $request->only(['check_in_date', 'check_out_date', 'status', 'guest_id', 'room_id']),
             'bookingStatuses' => ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'],
         ]);
     }
@@ -75,21 +79,46 @@ class BookingController extends Controller
 
         $validator->after(function ($validator) use ($request) {
             $room = Room::find($request->room_id);
-
             if ($room && $request->filled('total_guests') && $request->total_guests > $room->capacity) {
                 $validator->errors()->add(
                     'total_guests',
                     "Guest party size ({$request->total_guests}) exceeds room capacity ({$room->capacity}).",
                 );
             }
+
+            $duplicateBooking = Booking::where('guest_id', $request->guest_id)
+                ->where('room_id', $request->room_id)
+                ->where('check_in_date', $request->check_in_date)
+                ->where('check_out_date', $request->check_out_date)
+                ->where('status', '!=', 'cancelled')
+                ->exists();
+
+            if ($duplicateBooking) {
+                $validator->errors()->add(
+                    'room_id',
+                    'A booking already exists for this guest, room and dates.',
+                );
+            }
         });
 
         $validated = $validator->validate();
+
+        // --- FIX: Calculate total_price ---
+        $checkIn = \Carbon\Carbon::parse($validated['check_in_date']);
+        $checkOut = \Carbon\Carbon::parse($validated['check_out_date']);
+        $nights = $checkIn->diffInDays($checkOut);
+        $nights = $nights <= 0 ? 1 : $nights; // Ensure at least 1 night is charged
+
+        // Replace 150 with $room->price if you have a price column in your rooms table
+        $pricePerNight = 150;
+        $validated['total_price'] = $nights * $pricePerNight;
+        // ----------------------------------
 
         Booking::create($validated);
 
         return redirect()->route('bookings.index')->with('success', 'Booking created successfully.');
     }
+
 
     public function show(Booking $booking)
     {
@@ -130,13 +159,28 @@ class BookingController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $validator->after(function ($validator) use ($request) {
+        $validator->after(function ($validator) use ($request, $booking) {
             $room = Room::find($request->room_id);
 
             if ($room && $request->filled('total_guests') && $request->total_guests > $room->capacity) {
                 $validator->errors()->add(
                     'total_guests',
                     "Guest party size ({$request->total_guests}) exceeds room capacity ({$room->capacity}).",
+                );
+            }
+
+            $duplicateBooking = Booking::where('guest_id', $request->guest_id)
+                ->where('room_id', $request->room_id)
+                ->where('check_in_date', $request->check_in_date)
+                ->where('check_out_date', $request->check_out_date)
+                ->where('status', '!=', 'cancelled')
+                ->where('id', '!=', $booking->id)
+                ->exists();
+
+            if ($duplicateBooking) {
+                $validator->errors()->add(
+                    'room_id',
+                    'A booking already exists for this guest, room and dates.',
                 );
             }
         });

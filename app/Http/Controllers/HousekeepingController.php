@@ -53,7 +53,7 @@ class HousekeepingController extends Controller
             ->pluck('count', 'priority')
             ->all();
 
-        $tasks = $query->paginate(10);
+        $tasks = $query->latest('created_at')->paginate(10);
 
         return Inertia::render('housekeeping/Index', [
             'tasks' => $tasks,

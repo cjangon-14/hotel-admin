@@ -35,7 +35,7 @@ class RoomController extends Controller
             ->pluck('count', 'status')
             ->all();
 
-        $rooms = $query->paginate(10);
+        $rooms = $query->latest('created_at')->paginate(10);
 
         return Inertia::render('rooms/Index', [
             'rooms' => $rooms,

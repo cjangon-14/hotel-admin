@@ -61,11 +61,20 @@ interface Props {
         next_page_url: string | null;
     };
     guests: Guest[];
+    rooms: Array<{
+        id: number;
+        room_number: string;
+        property: {
+            id: number;
+            name: string;
+        };
+    }>;
     filters: {
         check_in_date?: string;
         check_out_date?: string;
         status?: string;
         guest_id?: string;
+        room_id?: string;
     };
     bookingStatuses: string[];
 }
@@ -83,6 +92,20 @@ const guestFilterQuery = ref(
           )?.name || ''
         : '',
 );
+const roomFilterId = ref(props.filters.room_id || '');
+const roomFilterQuery = ref(
+    props.filters.room_id
+        ? props.rooms.find(
+              (room) => String(room.id) === props.filters.room_id,
+          )
+              ? `${props.rooms.find(
+                    (room) => String(room.id) === props.filters.room_id,
+                )?.room_number} — ${props.rooms.find(
+                    (room) => String(room.id) === props.filters.room_id,
+                )?.property.name}`
+              : ''
+        : '',
+);
 const hasFetched = ref(false);
 
 watch(guestFilterQuery, (newValue) => {
@@ -91,6 +114,16 @@ watch(guestFilterQuery, (newValue) => {
     );
 
     guestFilterId.value = matchingGuest ? String(matchingGuest.id) : '';
+});
+
+watch(roomFilterQuery, (newValue) => {
+    const matchingRoom = props.rooms.find(
+        (room) =>
+            `${room.room_number} — ${room.property.name}`.toLowerCase() ===
+            newValue.toLowerCase().trim(),
+    );
+
+    roomFilterId.value = matchingRoom ? String(matchingRoom.id) : '';
 });
 
 onMounted(() => {
@@ -141,6 +174,10 @@ function applyFilters() {
         params.guest_id = guestFilterId.value;
     }
 
+    if (roomFilterId.value) {
+        params.room_id = roomFilterId.value;
+    }
+
     router.get('/bookings', params, {
         preserveState: true,
         replace: true,
@@ -153,6 +190,8 @@ function clearFilters() {
     statusFilter.value = '';
     guestFilterId.value = '';
     guestFilterQuery.value = '';
+    roomFilterId.value = '';
+    roomFilterQuery.value = '';
     value.value = undefined;
 
     router.get(
@@ -184,10 +223,25 @@ function goToPage(page: number) {
         params.guest_id = guestFilterId.value;
     }
 
+    if (roomFilterId.value) {
+        params.room_id = roomFilterId.value;
+    }
+
     params.page = String(page);
 
     router.get('/bookings', params, {
         preserveState: true,
+        replace: true,
+    });
+}
+
+function deleteBooking(id: number) {
+    if (!confirm('Are you sure you want to delete this booking?')) {
+        return;
+    }
+
+    router.delete(`/bookings/${id}`, {
+        preserveState: false,
         replace: true,
     });
 }
@@ -427,20 +481,6 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             class="mb-2 block text-sm font-medium text-muted-foreground"
                             >Guest</label
                         >
-                        <!-- <select
-                            id="guest-filter"
-                            v-model="guestFilter"
-                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
-                        >
-                            <option value="">All Guests</option>
-                            <option
-                                v-for="guest in guests"
-                                :key="guest.id"
-                                :value="guest.id"
-                            >
-                                {{ guest.name }}
-                            </option>
-                        </select> -->
 
                         <Input
                             id="guest-filter"
@@ -455,6 +495,29 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                                 v-for="guest in guests"
                                 :key="guest.id"
                                 :value="guest.name"
+                            />
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label
+                            for="room-filter"
+                            class="mb-2 block text-sm font-medium text-muted-foreground"
+                            >Room</label
+                        >
+                        <Input
+                            id="room-filter"
+                            type="text"
+                            v-model="roomFilterQuery"
+                            list="room-filter-options"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
+                            placeholder="Search room"
+                        />
+                        <datalist id="room-filter-options">
+                            <option
+                                v-for="room in props.rooms"
+                                :key="room.id"
+                                :value="`${room.room_number} — ${room.property.name}`"
                             />
                         </datalist>
                     </div>
@@ -637,6 +700,12 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                                         class="text-indigo-500 hover:text-indigo-400"
                                         >Edit</Link
                                     >
+                                    <button
+                                        @click.prevent="deleteBooking(booking.id)"
+                                        class="text-red-500 hover:text-red-400"
+                                    >
+                                        Delete
+                                    </button>
                                 </div>
                             </td>
                         </tr>
