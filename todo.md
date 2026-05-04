@@ -1,3 +1,3 @@
-prevent duplicate data bookings
-prevent duplicate data rooms
-prevent duplicate data guests
+test security 
+exploitation of vulnerabilities in dependencies
+prevent sensitive data exposure
