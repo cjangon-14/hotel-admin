@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('staff_id')->nullable()->constrained('staff')->onDelete('set null');
             $table->enum('task_type', ['cleaning', 'maintenance', 'inspection'])->default('cleaning');
             $table->enum('status', ['pending', 'in_progress', 'completed'])->default('pending');
-            $table->enum('priority', ['low', 'medium', 'high'])->default('medium');
+            $table->enum('priority', ['low', 'medium', 'high', 'urgent'])->default('medium');
             $table->text('description')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();

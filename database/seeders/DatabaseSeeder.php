@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             RoomSeeder::class,
             GuestSeeder::class,
             StaffSeeder::class,
+            StaffScheduleSeeder::class,
             BookingSeeder::class,
             HousekeepingTaskSeeder::class,
         ]);

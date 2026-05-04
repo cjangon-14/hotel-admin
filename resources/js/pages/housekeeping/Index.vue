@@ -107,19 +107,19 @@ const pageNumbers = computed(() => {
     return pages;
 });
 
-const pendingTasks = computed(() => {
-    return props.tasks.data.filter((task) => task.status === 'pending').length;
-});
+// const pendingTasks = computed(() => {
+//     return props.tasks.data.filter((task) => task.status === 'pending').length;
+// });
 
-const inProgressTasks = computed(() => {
-    return props.tasks.data.filter((task) => task.status === 'in_progress')
-        .length;
-});
+// const inProgressTasks = computed(() => {
+//     return props.tasks.data.filter((task) => task.status === 'in_progress')
+//         .length;
+// });
 
-const completedTasks = computed(() => {
-    return props.tasks.data.filter((task) => task.status === 'completed')
-        .length;
-});
+// const completedTasks = computed(() => {
+//     return props.tasks.data.filter((task) => task.status === 'completed')
+//         .length;
+// });
 
 function applyFilters() {
     const params: Record<string, string> = {};
@@ -133,8 +133,10 @@ function applyFilters() {
     }
 
     if (roomFilterName.value) {
-        const selectedRoom = props.rooms.find(room =>
-            `${room.room_number} — ${room.property.name}` === roomFilterName.value
+        const selectedRoom = props.rooms.find(
+            (room) =>
+                `${room.room_number} — ${room.property.name}` ===
+                roomFilterName.value,
         );
 
         if (selectedRoom) {
@@ -145,8 +147,10 @@ function applyFilters() {
     }
 
     if (staffFilterId.value) {
-        const selectedMember = props.staff.find(member =>
-            `${member.first_name} ${member.last_name}` === staffFilterId.value
+        const selectedMember = props.staff.find(
+            (member) =>
+                `${member.first_name} ${member.last_name}` ===
+                staffFilterId.value,
         );
 
         if (selectedMember) {
@@ -154,7 +158,6 @@ function applyFilters() {
             appliedStaffFilter.value = staffFilterId.value;
         }
     }
-
 
     if (taskTypeFilter.value) {
         params.task_type = taskTypeFilter.value;
@@ -238,10 +241,17 @@ function getStatusColor(status: string): string {
 
 function getPriorityColor(priority: string): string {
     const colors: Record<string, string> = {
-        low: 'bg-green-100 text-green-800',
-        medium: 'bg-blue-100 text-blue-800',
-        high: 'bg-orange-100 text-orange-800',
-        urgent: 'bg-red-100 text-red-800',
+         // Low: Calm Green
+        low: 'bg-emerald-50 text-emerald-700 border-emerald-200 border',
+
+        // Medium: Informative Blue/Slate
+        medium: 'bg-slate-50 text-slate-700 border-slate-200 border',
+
+        // High: Warning Orange
+        high: 'bg-amber-50 text-amber-700 border-amber-200 border',
+
+        // Urgent: Critical Red
+        urgent: 'bg-rose-50 text-rose-700 border-rose-200 border font-bold',
     };
 
     return colors[priority] || 'bg-muted text-muted-foreground';
@@ -293,11 +303,8 @@ defineOptions({
             <div class="rounded-lg border border-border bg-card p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-4">
                     <div>
-                        <p class="text-sm text-muted-foreground">
-                            Pending Tasks
-                        </p>
                         <p class="text-3xl font-bold text-foreground">
-                            {{ pendingTasks }}
+                            {{ props.taskStatusSummary['pending'] || 0 }}
                         </p>
                     </div>
                     <div class="rounded-full bg-yellow-100 p-3">
@@ -310,8 +317,9 @@ defineOptions({
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <p class="text-sm text-muted-foreground">In Progress</p>
+                        <!-- In Progress Card -->
                         <p class="text-3xl font-bold text-foreground">
-                            {{ inProgressTasks }}
+                            {{ props.taskStatusSummary['in_progress'] || 0 }}
                         </p>
                     </div>
                     <div class="rounded-full bg-blue-100 p-3">
@@ -324,8 +332,9 @@ defineOptions({
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <p class="text-sm text-muted-foreground">Completed</p>
+                        <!-- Completed Card -->
                         <p class="text-3xl font-bold text-foreground">
-                            {{ completedTasks }}
+                            {{ props.taskStatusSummary['completed'] || 0 }}
                         </p>
                     </div>
                     <div class="rounded-full bg-green-100 p-3">
@@ -338,6 +347,7 @@ defineOptions({
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <p class="text-sm text-muted-foreground">Total Tasks</p>
+                        <!-- Total Card (Uses pagination total) -->
                         <p class="text-3xl font-bold text-foreground">
                             {{ props.tasks.total }}
                         </p>
@@ -526,20 +536,20 @@ defineOptions({
                     </select> -->
 
                     <Input
-                            id="staff-filter"
-                            type="text"
-                            v-model="staffFilterId"
-                            list="staff-filter-options"
-                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
-                            placeholder="Search staff"
+                        id="staff-filter"
+                        type="text"
+                        v-model="staffFilterId"
+                        list="staff-filter-options"
+                        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
+                        placeholder="Search staff"
+                    />
+                    <datalist id="staff-filter-options">
+                        <option
+                            v-for="member in props.staff"
+                            :key="member.id"
+                            :value="`${member.first_name} ${member.last_name}`"
                         />
-                        <datalist id="staff-filter-options">
-                            <option
-                                v-for="member in props.staff"
-                                :key="member.id"
-                                :value="`${member.first_name} ${member.last_name}`"
-                            />
-                        </datalist>
+                    </datalist>
                 </div>
 
                 <!-- Task Type Filter -->
@@ -566,25 +576,25 @@ defineOptions({
                     </select> -->
 
                     <Select v-model="taskTypeFilter">
-                            <SelectTrigger id="task-type-filter" class="w-full">
-                                <SelectValue placeholder="All Types" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <!-- The "All Types" option -->
-                                <SelectItem value="all">
-                                    All Types
-                                </SelectItem>
+                        <SelectTrigger id="task-type-filter" class="w-full">
+                            <SelectValue placeholder="All Types" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <!-- The "All Types" option -->
+                            <SelectItem value="all"> All Types </SelectItem>
 
-                                <!-- Loop through types -->
-                                <SelectItem
-                                    v-for="type in props.taskTypes"
-                                    :key="type"
-                                    :value="type"
-                                >
-                                    {{ type.charAt(0).toUpperCase() + type.slice(1) }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                            <!-- Loop through types -->
+                            <SelectItem
+                                v-for="type in props.taskTypes"
+                                :key="type"
+                                :value="type"
+                            >
+                                {{
+                                    type.charAt(0).toUpperCase() + type.slice(1)
+                                }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
             </div>
 

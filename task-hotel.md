@@ -113,11 +113,12 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 
 ### 7. Staff Management
 
-- [ ] Create Staff/Index.vue
-- [ ] Create Staff/Create.vue
-- [ ] Create Staff/Edit.vue
-- [ ] Assign roles and schedules
-- [ ] Display staff activity and assignments
+- [✅] Create Staff/Index.vue
+- [✅] Create Staff/Create.vue
+- [✅] Create Staff/Edit.vue
+- [✅] Create Staff/Show.vue
+- [✅] Assign roles and schedules (database + UI for weekly schedules)
+- [✅] Display staff activity and assignments (housekeeping tasks + work schedules)
 
 ### 8. Reporting & Analytics
 
@@ -134,7 +135,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Create BookingController and routes
 - [✅] Create GuestController and routes
 - [✅] Create HousekeepingController and routes
-- [ ] Create StaffController and routes
+- [✅] Create StaffController and routes
 - [✅] Create DashboardController for the overview page (with metrics and summaries)
 - [✅] Basic auth routes configured (Fortify)
 - [✅] Use Inertia render in `routes/web.php`

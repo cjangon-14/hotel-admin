@@ -37,6 +37,11 @@ class Staff extends Model
         return $this->hasMany(HousekeepingTask::class);
     }
 
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(StaffSchedule::class);
+    }
+
     // Accessors
     public function getFullNameAttribute(): string
     {

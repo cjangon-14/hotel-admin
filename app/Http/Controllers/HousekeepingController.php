@@ -16,6 +16,11 @@ class HousekeepingController extends Controller
     {
         $query = HousekeepingTask::with(['room.property', 'staff']);
 
+        $globalStatusSummary = HousekeepingTask::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->all();
+
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -63,7 +68,7 @@ class HousekeepingController extends Controller
             'taskStatuses' => ['pending', 'in_progress', 'completed'],
             'taskPriorities' => ['low', 'medium', 'high', 'urgent'],
             'taskTypes' => HousekeepingTask::distinct('task_type')->pluck('task_type')->filter()->values(),
-            'taskStatusSummary' => $taskStatusSummary,
+            'taskStatusSummary' => $globalStatusSummary,
             'prioritySummary' => $prioritySummary,
         ]);
     }
