@@ -166,7 +166,7 @@ function applyFilters() {
         params.check_out_date = checkOutFilter.value;
     }
 
-    if (statusFilter.value) {
+    if (statusFilter.value && statusFilter.value !== 'all') {
         params.status = statusFilter.value;
     }
 
@@ -215,7 +215,7 @@ function goToPage(page: number) {
         params.check_out_date = checkOutFilter.value;
     }
 
-    if (statusFilter.value) {
+    if (statusFilter.value && statusFilter.value !== 'all') {
         params.status = statusFilter.value;
     }
 
@@ -459,7 +459,7 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             </SelectTrigger>
                             <SelectContent>
                                 <!-- The "All Statuses" option -->
-                                <SelectItem value="all">
+                            <SelectItem value="all">
                                     All Statuses
                                 </SelectItem>
 

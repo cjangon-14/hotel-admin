@@ -17,12 +17,12 @@ class BookingController extends Controller
 
         // Filters
         if ($request->filled('check_in_date')) {
-            $query->where('check_in_date', '>=', $request->check_in_date);
+            $query->whereDate('check_in_date', '>=', $request->check_in_date);
         }
         if ($request->filled('check_out_date')) {
-            $query->where('check_out_date', '<=', $request->check_out_date);
+            $query->whereDate('check_out_date', '<=', $request->check_out_date);
         }
-        if ($request->filled('status')) {
+        if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
         if ($request->filled('guest_id')) {
@@ -86,6 +86,7 @@ class BookingController extends Controller
                 );
             }
 
+            // Check for exact duplicate booking (same guest, room, and dates)
             $duplicateBooking = Booking::where('guest_id', $request->guest_id)
                 ->where('room_id', $request->room_id)
                 ->where('check_in_date', $request->check_in_date)
@@ -97,6 +98,26 @@ class BookingController extends Controller
                 $validator->errors()->add(
                     'room_id',
                     'A booking already exists for this guest, room and dates.',
+                );
+            }
+
+            // Check for overlapping bookings on the same room
+            $overlappingBooking = Booking::where('room_id', $request->room_id)
+                ->where('status', '!=', 'cancelled')
+                ->where(function ($query) use ($request) {
+                    $query->whereBetween('check_in_date', [$request->check_in_date, $request->check_out_date])
+                        ->orWhereBetween('check_out_date', [$request->check_in_date, $request->check_out_date])
+                        ->orWhere(function ($q) use ($request) {
+                            $q->where('check_in_date', '<=', $request->check_in_date)
+                                ->where('check_out_date', '>=', $request->check_out_date);
+                        });
+                })
+                ->exists();
+
+            if ($overlappingBooking) {
+                $validator->errors()->add(
+                    'check_in_date',
+                    'This room is already booked for the selected dates.',
                 );
             }
         });
@@ -169,6 +190,7 @@ class BookingController extends Controller
                 );
             }
 
+            // Check for exact duplicate booking (same guest, room, and dates)
             $duplicateBooking = Booking::where('guest_id', $request->guest_id)
                 ->where('room_id', $request->room_id)
                 ->where('check_in_date', $request->check_in_date)
@@ -181,6 +203,27 @@ class BookingController extends Controller
                 $validator->errors()->add(
                     'room_id',
                     'A booking already exists for this guest, room and dates.',
+                );
+            }
+
+            // Check for overlapping bookings on the same room (exclude current booking)
+            $overlappingBooking = Booking::where('room_id', $request->room_id)
+                ->where('id', '!=', $booking->id)
+                ->where('status', '!=', 'cancelled')
+                ->where(function ($query) use ($request) {
+                    $query->whereBetween('check_in_date', [$request->check_in_date, $request->check_out_date])
+                        ->orWhereBetween('check_out_date', [$request->check_in_date, $request->check_out_date])
+                        ->orWhere(function ($q) use ($request) {
+                            $q->where('check_in_date', '<=', $request->check_in_date)
+                                ->where('check_out_date', '>=', $request->check_out_date);
+                        });
+                })
+                ->exists();
+
+            if ($overlappingBooking) {
+                $validator->errors()->add(
+                    'check_in_date',
+                    'This room is already booked for the selected dates.',
                 );
             }
         });

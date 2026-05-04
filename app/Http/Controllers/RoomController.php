@@ -58,7 +58,7 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'property_id' => 'required|exists:properties,id',
-            'room_number' => 'required|string|max:10|unique:rooms,room_number',
+            'room_number' => 'required|string|max:10|unique:rooms,room_number,NULL,id,property_id,' . $request->property_id,
             'type' => 'required|string|max:50',
             'capacity' => 'required|integer|min:1|max:10',
             'rate' => 'required|numeric|min:0',
@@ -93,7 +93,7 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'property_id' => 'required|exists:properties,id',
-            'room_number' => 'required|string|max:10|unique:rooms,room_number,' . $room->id,
+            'room_number' => 'required|string|max:10|unique:rooms,room_number,' . $room->id . ',id,property_id,' . $request->property_id,
             'type' => 'required|string|max:50',
             'capacity' => 'required|integer|min:1|max:10',
             'rate' => 'required|numeric|min:0',
