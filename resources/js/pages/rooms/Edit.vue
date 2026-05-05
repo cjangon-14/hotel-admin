@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Input from "@/components/ui/input/Input.vue";
 import { useForm } from "@inertiajs/vue3";
 import { router } from "@inertiajs/vue3";
 import { ArrowLeft } from "lucide-vue-next";
+import Input from "@/components/ui/input/Input.vue";
 
 interface Room {
   id: number;

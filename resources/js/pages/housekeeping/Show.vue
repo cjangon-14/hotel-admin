@@ -105,7 +105,9 @@ defineOptions({
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+    <div
+        class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
+    >
         <div class="flex items-center justify-between">
             <button
                 @click="router.visit('/housekeeping')"
@@ -117,7 +119,7 @@ defineOptions({
 
             <Link
                 :href="`/housekeeping/${props.task.id}/edit`"
-                class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                class="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
             >
                 <Edit class="mr-2 h-4 w-4" />
                 Edit Task
@@ -125,12 +127,25 @@ defineOptions({
         </div>
 
         <div class="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div class="flex items-start justify-between gap-4 mb-6">
+            <div class="mb-6 flex items-start justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-foreground">Task #{{ props.task.id }}</h1>
-                    <p class="text-muted-foreground">{{ props.task.task_type.charAt(0).toUpperCase() + props.task.task_type.slice(1) }} - {{ props.task.room.room_number }}</p>
+                    <h1 class="text-2xl font-bold text-foreground">
+                        Task #{{ props.task.id }}
+                    </h1>
+                    <p class="text-muted-foreground">
+                        {{
+                            props.task.task_type.charAt(0).toUpperCase() +
+                            props.task.task_type.slice(1)
+                        }}
+                        - {{ props.task.room.room_number }}
+                    </p>
                 </div>
-                <span :class="['inline-flex rounded-full px-3 py-1 text-sm font-semibold', getStatusColor(props.task.status)]">
+                <span
+                    :class="[
+                        'inline-flex rounded-full px-3 py-1 text-sm font-semibold',
+                        getStatusColor(props.task.status),
+                    ]"
+                >
                     {{ formatStatus(props.task.status) }}
                 </span>
             </div>
@@ -138,65 +153,124 @@ defineOptions({
             <div class="grid gap-6 md:grid-cols-2">
                 <!-- Room Info -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Room</h2>
-                    <p class="text-sm text-foreground">{{ props.task.room.room_number }}</p>
-                    <p class="text-sm text-muted-foreground">{{ props.task.room.property.name }}</p>
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Room
+                    </h2>
+                    <p class="text-sm text-foreground">
+                        {{ props.task.room.room_number }}
+                    </p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ props.task.room.property.name }}
+                    </p>
                 </div>
 
                 <!-- Staff Assignment -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Assigned To</h2>
-                    <p class="text-sm text-foreground">{{ getStaffName(props.task.staff) }}</p>
-                    <p v-if="props.task.staff" class="text-sm text-muted-foreground">Housekeeping Staff</p>
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Assigned To
+                    </h2>
+                    <p class="text-sm text-foreground">
+                        {{ getStaffName(props.task.staff) }}
+                    </p>
+                    <p
+                        v-if="props.task.staff"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Housekeeping Staff
+                    </p>
                 </div>
 
                 <!-- Task Type -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Task Type</h2>
-                    <p class="text-sm text-foreground">{{ props.task.task_type.charAt(0).toUpperCase() + props.task.task_type.slice(1) }}</p>
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Task Type
+                    </h2>
+                    <p class="text-sm text-foreground">
+                        {{
+                            props.task.task_type.charAt(0).toUpperCase() +
+                            props.task.task_type.slice(1)
+                        }}
+                    </p>
                 </div>
 
                 <!-- Priority -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Priority</h2>
-                    <span :class="['inline-flex rounded-full px-3 py-1 text-xs font-semibold', getPriorityColor(props.task.priority)]">
-                        {{ props.task.priority.charAt(0).toUpperCase() + props.task.priority.slice(1) }}
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Priority
+                    </h2>
+                    <span
+                        :class="[
+                            'inline-flex rounded-full px-3 py-1 text-xs font-semibold',
+                            getPriorityColor(props.task.priority),
+                        ]"
+                    >
+                        {{
+                            props.task.priority.charAt(0).toUpperCase() +
+                            props.task.priority.slice(1)
+                        }}
                     </span>
                 </div>
 
                 <!-- Status -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Status</h2>
-                    <p class="text-sm text-foreground">{{ formatStatus(props.task.status) }}</p>
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Status
+                    </h2>
+                    <p class="text-sm text-foreground">
+                        {{ formatStatus(props.task.status) }}
+                    </p>
                 </div>
 
                 <!-- Created Date -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Created</h2>
-                    <p class="text-sm text-foreground">{{ formatDate(props.task.created_at) }}</p>
-                    <p class="text-sm text-muted-foreground">{{ formatDateTime(props.task.created_at) }}</p>
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Created
+                    </h2>
+                    <p class="text-sm text-foreground">
+                        {{ formatDate(props.task.created_at) }}
+                    </p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ formatDateTime(props.task.created_at) }}
+                    </p>
                 </div>
 
                 <!-- Completed Date -->
                 <div class="rounded-lg border border-border bg-background p-5">
-                    <h2 class="text-sm font-semibold text-foreground mb-3">Completed</h2>
-                    <p v-if="props.task.completed_at" class="text-sm text-foreground">
+                    <h2 class="mb-3 text-sm font-semibold text-foreground">
+                        Completed
+                    </h2>
+                    <p
+                        v-if="props.task.completed_at"
+                        class="text-sm text-foreground"
+                    >
                         {{ formatDate(props.task.completed_at) }}
                     </p>
-                    <p v-if="props.task.completed_at" class="text-sm text-muted-foreground">
+                    <p
+                        v-if="props.task.completed_at"
+                        class="text-sm text-muted-foreground"
+                    >
                         {{ formatDateTime(props.task.completed_at) }}
                     </p>
-                    <p v-else class="text-sm text-muted-foreground">Not completed yet</p>
+                    <p v-else class="text-sm text-muted-foreground">
+                        Not completed yet
+                    </p>
                 </div>
             </div>
 
             <!-- Description -->
             <div class="mt-6 rounded-lg border border-border bg-background p-5">
-                <h2 class="text-sm font-semibold text-foreground mb-3">Description</h2>
-                <p v-if="props.task.description" class="text-sm text-foreground whitespace-pre-wrap">
+                <h2 class="mb-3 text-sm font-semibold text-foreground">
+                    Description
+                </h2>
+                <p
+                    v-if="props.task.description"
+                    class="text-sm whitespace-pre-wrap text-foreground"
+                >
                     {{ props.task.description }}
                 </p>
-                <p v-else class="text-sm text-muted-foreground">No description provided.</p>
+                <p v-else class="text-sm text-muted-foreground">
+                    No description provided.
+                </p>
             </div>
         </div>
     </div>

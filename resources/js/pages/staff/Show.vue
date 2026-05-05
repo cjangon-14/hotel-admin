@@ -106,7 +106,7 @@ function formatDate(date: string): string {
     });
 }
 
-function humanize(str: string): string {
+function capitalize(str: string): string {
     return str
         .replace(/_/g, ' ')
         .split(' ')
@@ -221,7 +221,7 @@ defineOptions({
                             <User class="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-foreground">{{ humanize(staff.role) }}</p>
+                            <p class="text-sm font-medium text-foreground">{{ capitalize(staff.role) }}</p>
                             <p class="text-xs text-muted-foreground">Role</p>
                         </div>
                     </div>

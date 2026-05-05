@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useForm, router } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 
 interface Guest {
