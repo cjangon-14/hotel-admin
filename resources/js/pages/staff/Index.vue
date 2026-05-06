@@ -118,7 +118,7 @@ const pageNumbers = computed(() => {
 
   let startPage = Math.max(2, currentPage - 1);
 
-  let endPage = Math.min(totalPages - 1, startPage + visiblePages - 1);
+  const endPage = Math.min(totalPages - 1, startPage + visiblePages - 1);
 
   if (endPage - startPage + 1 < visiblePages) {
     startPage = Math.max(2, endPage - visiblePages + 1);

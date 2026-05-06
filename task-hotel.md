@@ -49,6 +49,8 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Use Laravel Breeze or built-in auth for admin login (Fortify configured)
 - [ ] Add role support for admin / front desk / housekeeping
 - [ ] Create middleware for admin and staff access
+- [ ] Add dedicated Users route for admin account management
+- [ ] Add role/permission management and super admin settings
 - [✅] Protect routes with authentication (basic auth middleware in place)
 
 ---
@@ -73,7 +75,18 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Add recent bookings/activity feed
 - [✅] Theme-aware styling with light/dark mode support
 
-### 3. Room Management
+### 3. Property Management
+
+- [✅] Create Properties/Index.vue with table layout and filters
+- [✅] Create Properties/Create.vue
+- [✅] Create Properties/Edit.vue
+- [✅] Create Properties/Show.vue
+- [✅] Display property list with name, address, room count, and status
+- [✅] Add filtering by property status or location
+- [✅] Add pagination (10 items per page)
+- [✅] Show property details page with room summary
+
+### 4. Room Management
 
 - [✅] Create Rooms/Index.vue with table layout and filters
 - [✅] Create Rooms/Create.vue
@@ -86,7 +99,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Add empty-state message after data load
 - [✅] Theme-aware UI with Tailwind tokens
 
-### 4. Booking Management
+### 5. Booking Management
 
 - [✅] Create Bookings/Index.vue with table layout, filters, and pagination
 - [✅] Create Bookings/Create.vue
@@ -95,7 +108,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Add date-range search for bookings (check-in/out filters)
 - [✅] Show active bookings, upcoming check-ins, and check-outs (summary widget)
 
-### 5. Guest Management
+### 6. Guest Management
 
 - [✅] Create Guests/Index.vue
 - [✅] Create Guests/Create.vue
@@ -103,7 +116,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Create Guests/Show.vue
 - [✅] Add guest stay history and booking details
 
-### 6. Housekeeping Workflow
+### 7. Housekeeping Workflow
 
 - [✅] Create Housekeeping/Index.vue
 - [✅] Add task list for room cleaning and inspection
@@ -111,7 +124,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Assign tasks to staff members
 - [✅] Show task status and priority
 
-### 7. Staff Management
+### 8. Staff Management
 
 - [✅] Create Staff/Index.vue
 - [✅] Create Staff/Create.vue
@@ -120,7 +133,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [✅] Assign roles and schedules (database + UI for weekly schedules)
 - [✅] Display staff activity and assignments (housekeeping tasks + work schedules)
 
-### 8. Reporting & Analytics
+### 9. Reporting & Analytics
 
 - [ ] Create Reports/Occupancy.vue
 - [ ] Create Reports/Revenue.vue
@@ -128,19 +141,20 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [ ] Add charts for occupancy and revenue trends
 - [ ] Add import/export summary section
 
-### 9. Routes & Controllers
+### 10. Routes & Controllers
 
-- [ ] Create PropertyController and routes
+- [✅] Create PropertyController and routes
 - [✅] Create RoomController and routes (with pagination, filters, status summary)
 - [✅] Create BookingController and routes
 - [✅] Create GuestController and routes
 - [✅] Create HousekeepingController and routes
 - [✅] Create StaffController and routes
+- [ ] Create UserController and routes for admin account management
 - [✅] Create DashboardController for the overview page (with metrics and summaries)
 - [✅] Basic auth routes configured (Fortify)
 - [✅] Use Inertia render in `routes/web.php`
 
-### 10. Validation & Error Handling
+### 11. Validation & Error Handling
 
 - [ ] Add form validation in controllers
 - [ ] Display validation errors in Vue pages
@@ -160,6 +174,7 @@ The app should manage properties, rooms, bookings, guests, housekeeping, and rev
 - [ ] Add property manager user role
 - [ ] Add booking confirmation and cancellation flow
 - [ ] Add customer portal for guests to view bookings
+- [ ] Add role/permission settings UI for super admin to manage lower roles
 
 ---
 

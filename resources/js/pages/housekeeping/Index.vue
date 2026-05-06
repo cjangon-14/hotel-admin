@@ -303,6 +303,7 @@ defineOptions({
             <div class="rounded-lg border border-border bg-card p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-4">
                     <div>
+                    <p class="text-sm text-muted-foreground">Pending</p>
                         <p class="text-3xl font-bold text-foreground">
                             {{ props.taskStatusSummary['pending'] || 0 }}
                         </p>
@@ -338,7 +339,7 @@ defineOptions({
                         </p>
                     </div>
                     <div class="rounded-full bg-green-100 p-3">
-                        <span class="text-lg text-green-800">✓</span>
+                        <span class="text-lg text-green-800">✅</span>
                     </div>
                 </div>
             </div>

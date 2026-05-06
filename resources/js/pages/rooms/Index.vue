@@ -73,7 +73,9 @@ watch(propertyFilterQuery, (newValue) => {
             property.name.toLowerCase() === newValue.toLowerCase().trim(),
     );
 
-    propertyFilterId.value = matchingProperty ? String(matchingProperty.id) : '';
+    propertyFilterId.value = matchingProperty
+        ? String(matchingProperty.id)
+        : '';
 });
 const hasFetched = ref(false);
 
@@ -104,14 +106,55 @@ const filteredRooms = computed(() => {
     return rooms;
 });
 
-const pageNumbers = computed(() => {
-    const pages: number[] = [];
+// const pageNumbers = computed(() => {
+//     const pages: number[] = [];
 
-    for (let page = 1; page <= props.rooms.last_page; page += 1) {
-        pages.push(page);
+//     for (let page = 1; page <= props.rooms.last_page; page += 1) {
+//         pages.push(page);
+//     }
+
+//     return pages;
+// });
+
+const pageNumbers = computed(() => {
+    const items: Array<number | string> = [];
+    const totalPages = props.rooms.last_page;
+    const currentPage = props.rooms.current_page;
+    const visiblePages = 3;
+
+    if (totalPages <= visiblePages + 2) {
+        for (let page = 1; page <= totalPages; page += 1) {
+            items.push(page);
+        }
+
+        return items;
     }
 
-    return pages;
+    let startPage = Math.max(2, currentPage - 1);
+
+    const endPage = Math.min(totalPages - 1, startPage + visiblePages - 1);
+
+    if (endPage - startPage + 1 < visiblePages) {
+        startPage = Math.max(2, endPage - visiblePages + 1);
+    }
+
+    items.push(1);
+
+    if (startPage > 2) {
+        items.push('start-ellipsis');
+    }
+
+    for (let page = startPage; page <= endPage; page += 1) {
+        items.push(page);
+    }
+
+    if (endPage < totalPages - 1) {
+        items.push('end-ellipsis');
+    }
+
+    items.push(totalPages);
+
+    return items;
 });
 
 function goToPage(page: number) {
@@ -332,7 +375,7 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                             type="text"
                             v-model="propertyFilterQuery"
                             list="property-filter-options"
-                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring focus:outline-none"
                             placeholder="Search property"
                         />
                         <datalist id="property-filter-options">
@@ -576,9 +619,9 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                     {{ props.rooms.total }} rooms
                 </div> -->
                 <p class="text-sm text-muted-foreground">
-                        Page {{ props.rooms.current_page }} of
-                        {{ props.rooms.last_page }}
-                    </p>
+                    Page {{ props.rooms.current_page }} of
+                    {{ props.rooms.last_page }}
+                </p>
                 <nav
                     class="flex flex-wrap items-center gap-2"
                     aria-label="Pagination"
@@ -591,19 +634,29 @@ const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
                         Previous
                     </button>
 
-                    <button
-                        v-for="page in pageNumbers"
-                        :key="page"
-                        @click="goToPage(page)"
-                        :class="[
-                            'inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition',
-                            page === props.rooms.current_page
-                                ? 'border-blue-600 bg-blue-600 text-white'
-                                : 'border-border bg-background text-foreground hover:bg-muted',
-                        ]"
-                    >
-                        {{ page }}
-                    </button>
+                    <template v-for="item in pageNumbers" :key="item">
+                        <span
+                            v-if="
+                                item === 'start-ellipsis' ||
+                                item === 'end-ellipsis'
+                            "
+                            class="inline-flex items-center justify-center rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground"
+                        >
+                            ...
+                        </span>
+                        <button
+                            v-else
+                            @click="goToPage(Number(item))"
+                            :class="[
+                                'inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition',
+                                item === props.rooms.current_page
+                                    ? 'border-blue-500 bg-blue-50 text-blue-600'
+                                    : 'border-border bg-background text-foreground hover:bg-muted',
+                            ]"
+                        >
+                            {{ item }}
+                        </button>
+                    </template>
 
                     <button
                         :disabled="
