@@ -51,6 +51,7 @@ const paginationItems = computed(() => {
         for (let page = 1; page <= totalPages; page += 1) {
             items.push(page);
         }
+
         return items;
     }
 
