@@ -252,7 +252,7 @@ defineOptions({
                                 </Link>
                                 <Link
                                     :href="`/properties/${property.id}/edit`"
-                                    class="mr-2 text-amber-600 hover:text-amber-800 focus:outline-none"
+                                    class="mr-2 text-indigo-500 hover:text-indigo-400 focus:outline-none"
                                 >
                                     Edit
                                 </Link>

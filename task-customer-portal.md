@@ -5,6 +5,13 @@ Provide a hotel guest-facing booking flow without requiring a full user account.
 
 ## Task Checklist
 
+### Landing Page
+- [ ] Create landing page with hotel overview and property information
+- [ ] Add property images and amenities
+- [ ] Include call-to-action button for booking
+- [ ] Add contact information and location
+- [ ] Ensure responsive design and SEO optimization
+
 ### Booking flow
 - [ ] Add guest booking page with property and room type selection
 - [ ] Add date picker for check-in / check-out
@@ -50,12 +57,14 @@ Provide a hotel guest-facing booking flow without requiring a full user account.
 - [ ] Add optional payment/deposit handling
 
 ### Routes
+- [ ] `/` — hotel landing page
 - [ ] `/guest/book` — guest booking form
 - [ ] `/guest/lookup` — booking lookup by email or reservation code
 - [ ] `/guest/reservations/{code}` — booking details page
 - [ ] `/guest/confirmation` — booking confirmation page
 
 ### Frontend pages
+- [ ] `Landing.vue`
 - [ ] `Guest/Book.vue`
 - [ ] `Guest/Lookup.vue`
 - [ ] `Guest/Reservations/Show.vue`
